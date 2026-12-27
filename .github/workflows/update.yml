@@ -1,8 +1,10 @@
+
+Update
+ · YML
 name: Bulteni guncelle
 on:
   schedule:
-    - cron: "0 10 * * *"   # 13:00 TSİ, maçlar bittikten sonra
-    - cron: "0 22 * * *"   # 01:00 TSİ, akşam haberleri
+    - cron: "7,37 * * * *"   # yarım saatte bir kontrol; güncelleme yalnız zamanı gelince
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,10 +16,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: python update.py
+      - run: python update.py ${{ github.event_name == 'schedule' && '--auto' || '' }}
       - run: |
           git config user.name "bulten-bot"
           git config user.email "bot@users.noreply.github.com"
           git add data site/data.json
-          git diff --cached --quiet || git commit -m "bulten guncellemesi"
+          git diff --cached --quiet || git commit -m "bulten guncellemesi [skip netlify]"
+          git pull --rebase
           git push
+ 
